@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextureAtlas imagePath="bg.png">
+	<!-- Created using the Spritesheet and XML generator -->
+	<!-- https://uncertainprod.github.io/FNF-Spritesheet-XML-generator-Web -->
+	<SubTexture name="idle0000" x="0" y="251" width="484" height="125" frameX="2" frameY="1" frameWidth="480" frameHeight="122"/>
+	<SubTexture name="idle0001" x="0" y="126" width="484" height="125" frameX="2" frameY="1" frameWidth="480" frameHeight="122"/>
+	<SubTexture name="idle0002" x="0" y="0" width="484" height="126" frameX="2" frameY="2" frameWidth="480" frameHeight="122"/>
+</TextureAtlas>
