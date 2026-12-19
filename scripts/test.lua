@@ -56,15 +56,16 @@ function onCreate()
     initLuaShader(shaderName)
     initLuaShader("glow")
 
-    addHaxeLibrary('FlxSprite', 'flixel')
-    addHaxeLibrary('FlxTween', 'flixel.tweens')
-    addHaxeLibrary('FlxColor', 'flixel.util')
+    -- addHaxeLibrary('FlxSprite', 'flixel')
+    -- addHaxeLibrary('FlxTween', 'flixel.tweens')
+    -- addHaxeLibrary('FlxColor', 'flixel.util')
     addHaxeLibrary('FlxTrail', 'flixel.addons.effects')
     addHaxeLibrary('FlxTimer', 'flixel.util')
 end
 
 function onCreatePost()
-    -- setup Haxe Commands, keeping in line with the documentation that says not do 'runHaxeCode' every frame
+    
+    -- setup Haxe Commands, keeping in line with the documentation that says not to do 'runHaxeCode' every frame
     runHaxeCode([[
             function hxsetChromShaderFilter() {
                 game.camGame.setFilters([
@@ -106,6 +107,14 @@ function onCreatePost()
 
     defaultCamZoom = getProperty('camGame.zoom')
     defaultHUDZoom = getProperty('camHUD.zoom')
+
+    makeLuaSprite('chromShader')
+    chromShaderSetup = setSpriteShader('chromShader', shaderName)
+
+    if not chromShaderSetup then 
+        debugPrint("Shaders are disabled or chrom shader failed to load", 'FF0000')
+        debugPrint("Shader boolean: ".. tostring(shadersEnabled), 'FF0000')
+    end
 
     makeLuaSprite('blackBG', nil, -10000, -10000)
     makeGraphic('blackBG', 1, 1, '000000')
@@ -204,12 +213,12 @@ function onUpdate(elapsed)
     --setSpriteShader('dad', shaderName)
     --setShaderFloat('dad', 'intensity', strength)
 
-    if makeLuaSprite('chromShader') then 
+    if chromShaderSetup then
         setShaderFloat('chromShader', 'intensity', math.min(doubleCombo / 5000, 0.02))
         setShaderIntArray('chromShader', 'sides', {1,1,1})
     --setShaderFloat('chromShader', 'intensity', 0.2)
         runHaxeFunction('hxsetChromShaderFilter')
-    end 
+    end
 
     bfComboTimer = bfComboTimer - 1
     dadComboTimer = dadComboTimer - 1
