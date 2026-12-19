@@ -52,7 +52,6 @@ function getSharedComboCameraZoom()
     return MAX_NOTE_CAMERA_ZOOM * (dimProgress / BACKGROUND_DIM_MAX_ALPHA)
 end
 
-
 function onCreate()
     initLuaShader(shaderName)
     initLuaShader("glow")
@@ -65,6 +64,35 @@ function onCreate()
 end
 
 function onCreatePost()
+    -- setup Haxe Commands, keeping in line with the documentation that says not do 'runHaxeCode' every frame
+    runHaxeCode([[
+            function hxsetChromShaderFilter() {
+                game.camGame.setFilters([
+                    new ShaderFilter(game.getLuaObject("chromShader").shader)
+                ]);
+                game.camHUD.setFilters([
+                    new ShaderFilter(game.getLuaObject("chromShader").shader)
+                ]);
+            }
+
+            function hxCharColor(charColor:Int) {
+                var colorChar = function(char, color:Int)
+                {
+                    if (char == null)
+                        return;
+
+                    
+                    var rgb = [char.healthColorArray[0] * color, char.healthColorArray[1] * color, char.healthColorArray[2] * color];
+                    var invertedColor = 1 - color;
+                    char.setColorTransform(
+                        invertedColor, invertedColor, invertedColor, 1,
+                        rgb[0], rgb[1], rgb[2], 0
+                    );
+                };
+                colorChar(game.boyfriend, charColor);
+                colorChar(game.dad, charColor);
+            }
+    ]])
 
     xx2 = getMidpointX('boyfriend') - 100 + getProperty("boyfriendCameraOffset[0]") - getProperty("boyfriend.cameraPosition[0]")
     yy2 = getMidpointY('boyfriend') - 100 + getProperty("boyfriendCameraOffset[1]") + getProperty("boyfriend.cameraPosition[1]")
@@ -166,7 +194,7 @@ function onUpdate(elapsed)
         setVar('eclipticDadCombo', dadCombo)
     end
 
-    frame = frame + 1
+    -- frame = frame + 1
     --local strength = math.min(bfCombo / 100000, 0.002)
     --setSpriteShader('boyfriend', 'glow')
     --setShaderFloat('boyfriend', 'glowStrength', 10)
@@ -176,19 +204,13 @@ function onUpdate(elapsed)
     --setSpriteShader('dad', shaderName)
     --setShaderFloat('dad', 'intensity', strength)
 
-    makeLuaSprite('chromShader')
-    setSpriteShader('chromShader', shaderName)
-    setShaderFloat('chromShader', 'intensity', math.min(doubleCombo / 5000, 0.02))
-    setShaderIntArray('chromShader', 'sides', {1,1,1})
+    if makeLuaSprite('chromShader') then 
+        setShaderFloat('chromShader', 'intensity', math.min(doubleCombo / 5000, 0.02))
+        setShaderIntArray('chromShader', 'sides', {1,1,1})
     --setShaderFloat('chromShader', 'intensity', 0.2)
-    runHaxeCode([[
-        game.camGame.setFilters([
-            new ShaderFilter(game.getLuaObject("chromShader").shader)
-        ]);
-        game.camHUD.setFilters([
-            new ShaderFilter(game.getLuaObject("chromShader").shader)
-        ]);
-    ]])
+        runHaxeFunction('hxsetChromShaderFilter')
+    end 
+
     bfComboTimer = bfComboTimer - 1
     dadComboTimer = dadComboTimer - 1
     doubleComboTimer = doubleComboTimer - 1
@@ -285,25 +307,8 @@ function onUpdate(elapsed)
     else
         triggerEvent('Camera Follow Pos','','')
     end
-    
-    runHaxeCode([[
-        var charColor:Int = ]] .. cur_char_color .. [[;
-        var colorChar = function(char, color:Int)
-        {
-            if (char == null)
-                return;
 
-            
-            var rgb = [char.healthColorArray[0] * color, char.healthColorArray[1] * color, char.healthColorArray[2] * color];
-            var invertedColor = 1 - color;
-            char.setColorTransform(
-                invertedColor, invertedColor, invertedColor, 1,
-                rgb[0], rgb[1], rgb[2], 0
-            );
-        };
-        colorChar(game.boyfriend, charColor);
-        colorChar(game.dad, charColor);
-    ]])
+    runHaxeFunction('hxCharColor', {cur_char_color})
 
 end
 
