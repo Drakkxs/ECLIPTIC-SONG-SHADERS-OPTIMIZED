@@ -192,50 +192,25 @@ function opponentNoteHit(id, noteData, noteType, isSustainNote)
 end
 
 
+function onBeatHit()
+
+    trailCooldown = trailCooldown - (crochet / 10)
+    bfComboTimer = bfComboTimer - (crochet / 10)
+    dadComboTimer = dadComboTimer - (crochet / 10)
+    doubleComboTimer = doubleComboTimer - (crochet / 10)
+    debugPrint("crochet:".. tostring(crochet))   
+end
+
 function onUpdate(elapsed)
+
     -- Only synchronize two numbers with Haxe at the old trail rate.
     -- The FlxTrail objects update and reuse their own fixed sprite arrays.
-    trailCooldown = (trailCooldown - (elapsed * (curBpm * 60)))
-
     if trailCooldown <= 0 then
         trailCooldown = TRAIL_SYNC_INTERVAL
         setVar('eclipticBFCombo', bfCombo)
         setVar('eclipticDadCombo', dadCombo)
     end
-
-    -- frame = frame + 1
-    --local strength = math.min(bfCombo / 100000, 0.002)
-    --setSpriteShader('boyfriend', 'glow')
-    --setShaderFloat('boyfriend', 'glowStrength', 10)
-    --setShaderFloat('boyfriend', 'glowSize,', 10)
-    --setShaderFloatArray('boyfriend', 'glowColor', {1,1,1,1})
-    --strength = math.min(dadCombo / 100000, 0.002)
-    --setSpriteShader('dad', shaderName)
-    --setShaderFloat('dad', 'intensity', strength)
-
-    if chromShaderSetup then
-        setShaderFloat('chromShader', 'intensity', math.min(doubleCombo / 5000, 0.02))
-        setShaderIntArray('chromShader', 'sides', {1,1,1})
-    --setShaderFloat('chromShader', 'intensity', 0.2)
-        runHaxeFunction('hxsetChromShaderFilter')
-    end
-
-    bfComboTimer = bfComboTimer - 1
-    dadComboTimer = dadComboTimer - 1
-    doubleComboTimer = doubleComboTimer - 1
-
-    setProperty(
-        'blackBG.alpha',
-        math.min(doubleCombo / BACKGROUND_DIM_COMBO_DIVISOR, BACKGROUND_DIM_MAX_ALPHA)
-    )
-    char_color = math.max(math.min((doubleCombo / BACKGROUND_DIM_COMBO_DIVISOR - 0.9) * 10, 1), 0)
-    cur_char_color = cur_char_color + (char_color - cur_char_color) * 0.1
-    setVar('AEM_COLOR', cur_char_color)
-
-    setVar('AEM_INTENCITY', doubleCombo / BACKGROUND_DIM_COMBO_DIVISOR)
     
-    --cur_char_color = cur_char_color + 0.001
-
     if math.floor(bfComboTimer) <= 0 then
         bfCombo = bfCombo * 0.9
     end
@@ -245,22 +220,38 @@ function onUpdate(elapsed)
     if math.floor(doubleComboTimer) <= 0 then
         doubleCombo = doubleCombo * 0.9
     end
-    xx2 = getMidpointX('boyfriend') - 100 + getProperty("boyfriendCameraOffset[0]") - getProperty("boyfriend.cameraPosition[0]")
-	yy2 = getMidpointY('boyfriend') - 100 + getProperty("boyfriendCameraOffset[1]") + getProperty("boyfriend.cameraPosition[1]")
-	xx = getMidpointX('dad') + 150 + getProperty("opponentCameraOffset[0]") + getProperty("dad.cameraPosition[0]")
-	yy = getMidpointY('dad') - 100 + getProperty("opponentCameraOffset[1]") + getProperty("dad.cameraPosition[1]")
-    ofs = math.min(500, doubleCombo + 100) / getProperty('camGame.zoom')
-    tfs = math.min(5, doubleCombo / 100 + 1)
-
-
-    --setTextString('myText', "O: " .. dadCombo .. ' | B: ' .. bfCombo .. ' | D: ' .. doubleCombo .. "\n Ot: " .. dadComboTimer .. ' | Bt: ' .. bfComboTimer .. ' | Dt: ' .. doubleComboTimer)
-    --setTextString('myText', "")
+    
     if bfCombo < 0 then
         bfCombo = 0
     end
     if dadCombo < 0 then
         dadCombo = 0
     end
+    
+    if chromShaderSetup then
+        setShaderFloat('chromShader', 'intensity', math.min(doubleCombo / 5000, 0.02))
+        setShaderIntArray('chromShader', 'sides', {1,1,1})
+    --setShaderFloat('chromShader', 'intensity', 0.2)
+        runHaxeFunction('hxsetChromShaderFilter')
+    end
+    
+    setProperty(
+        'blackBG.alpha',
+        math.min(doubleCombo / BACKGROUND_DIM_COMBO_DIVISOR, BACKGROUND_DIM_MAX_ALPHA)
+    )
+
+    char_color = math.max(math.min((doubleCombo / BACKGROUND_DIM_COMBO_DIVISOR - 0.9) * 10, 1), 0)
+    cur_char_color = cur_char_color + (char_color - cur_char_color) * 0.1
+    setVar('AEM_COLOR', cur_char_color)
+
+    setVar('AEM_INTENCITY', doubleCombo / BACKGROUND_DIM_COMBO_DIVISOR)
+
+    xx2 = getMidpointX('boyfriend') - 100 + getProperty("boyfriendCameraOffset[0]") - getProperty("boyfriend.cameraPosition[0]")
+	yy2 = getMidpointY('boyfriend') - 100 + getProperty("boyfriendCameraOffset[1]") + getProperty("boyfriend.cameraPosition[1]")
+	xx = getMidpointX('dad') + 150 + getProperty("opponentCameraOffset[0]") + getProperty("dad.cameraPosition[0]")
+	yy = getMidpointY('dad') - 100 + getProperty("opponentCameraOffset[1]") + getProperty("dad.cameraPosition[1]")
+    ofs = math.min(500, doubleCombo + 100) / getProperty('camGame.zoom')
+    tfs = math.min(5, doubleCombo / 100 + 1)
 
     if followchars == true then
         if mustHitSection == false then
@@ -316,13 +307,11 @@ function onUpdate(elapsed)
     else
         triggerEvent('Camera Follow Pos','','')
     end
-
+    
     runHaxeFunction('hxCharColor', {cur_char_color})
-
 end
 
 -- Creates two fixed-size trails once. FlxTrail internally reuses its sprites.
-
 function initCharacterTrails()
     setVar('eclipticBFCombo', 0)
     setVar('eclipticDadCombo', 0)
