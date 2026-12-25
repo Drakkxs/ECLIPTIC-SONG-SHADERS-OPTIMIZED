@@ -1,5 +1,6 @@
 AEM_ZoomIn = true
 AEM_COLOR = 0
+local AEM_Angle = true
 local xx = 0
 local yy = 0
 local xx2 = 0
@@ -109,7 +110,12 @@ function onCreatePost()
     defaultHUDZoom = getProperty('camHUD.zoom')
 
     makeLuaSprite('chromShader')
-    chromShaderSetup = setSpriteShader('chromShader', shaderName)
+    chromShaderSetup = setSpriteShader('chromShader', shaderName) and shaders;
+
+    -- Client options to affect script
+    AEMZoomIn = getPropertyFromClass('backend.ClientPrefs', 'data.camZooms');
+    AEM_Angle = getPropertyFromClass('backend.ClientPrefs', 'data.camAngles')
+    followchars = getPropertyFromClass('backend.ClientPrefs', 'data.camMovement');
 
     if not chromShaderSetup then 
         debugPrint("Shaders are disabled or chrom shader failed to load", 'FF0000')
@@ -158,13 +164,16 @@ function goodNoteHit(id, noteData, noteType, isSustainNote)
         triggerEvent('Add Camera Zoom', getSharedComboCameraZoom(), '0')
     end
     
-    if noteData == 0 then -- Left
-        setProperty('camGame.angle', -tfs)
-    elseif noteData == 3 then -- Right
-        setProperty('camGame.angle', tfs)
-    end
+    if AEM_Angle then 
+        
+        if noteData == 0 then -- Left
+            setProperty('camGame.angle', -tfs)
+        elseif noteData == 3 then -- Right
+            setProperty('camGame.angle', tfs)
+        end
 
-    doTweenAngle('camReturn', 'camGame', 0, 0.15, 'quadOut')
+        doTweenAngle('camReturn', 'camGame', 0, 0.15, 'quadOut')
+    end
 end
 
 function opponentNoteHit(id, noteData, noteType, isSustainNote)
@@ -182,13 +191,17 @@ function opponentNoteHit(id, noteData, noteType, isSustainNote)
     if AEM_ZoomIn then
         triggerEvent('Add Camera Zoom', getSharedComboCameraZoom(), '0')
     end
-    if noteData == 0 then -- Left
-        setProperty('camGame.angle', -tfs)
-    elseif noteData == 3 then -- Right
-        setProperty('camGame.angle', tfs)
-    end
+    
+    if AEM_Angle then 
+        
+        if noteData == 0 then -- Left
+            setProperty('camGame.angle', -tfs)
+        elseif noteData == 3 then -- Right
+            setProperty('camGame.angle', tfs)
+        end
 
-    doTweenAngle('camReturn', 'camGame', 0, 0.15, 'quadOut')
+        doTweenAngle('camReturn', 'camGame', 0, 0.15, 'quadOut')
+    end
 end
 
 
